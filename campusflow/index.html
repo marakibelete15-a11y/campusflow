@@ -8,7 +8,160 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+  <!-- Site header -->
   <header>CampusFlow</header>
-  <main></main>
+
+  <!-- Primary navigation -->
+  <nav aria-label="Main">
+    <button type="button" data-section="dashboard" aria-current="page">Dashboard</button>
+    <button type="button" data-section="assignments">Assignments</button>
+    <button type="button" data-section="exams">Exams</button>
+  </nav>
+
+  <!-- Main planner content -->
+  <main>
+    <p id="save-error" role="alert" hidden></p>
+
+    <!-- Dashboard and upcoming deadlines -->
+    <section id="section-dashboard">
+      <div>
+        <article>
+          <p>Pending</p>
+          <p id="count-pending">0</p>
+        </article>
+        <article>
+          <p>In Progress</p>
+          <p id="count-in-progress">0</p>
+        </article>
+        <article>
+          <p>Overdue</p>
+          <p id="count-overdue">0</p>
+        </article>
+      </div>
+      <h2>Upcoming</h2>
+      <ul id="upcoming-list"></ul>
+      <p id="upcoming-empty">Nothing due in the next 7 days</p>
+    </section>
+
+    <!-- Assignment management -->
+    <section id="section-assignments" hidden>
+      <button type="button" id="btn-add-assignment">Add Assignment</button>
+      <label for="filter-status">Filter by status</label>
+      <select id="filter-status">
+        <option value="all">All</option>
+        <option value="Pending">Pending</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Completed">Completed</option>
+      </select>
+      <ul id="assignment-list"></ul>
+      <p id="assignment-empty">No assignments yet</p>
+    </section>
+
+    <!-- Exam management -->
+    <section id="section-exams" hidden>
+      <button type="button" id="btn-add-exam">Add Exam</button>
+      <ul id="exam-list"></ul>
+      <p id="exam-empty">No exams yet</p>
+    </section>
+  </main>
+
+  <!-- Assignment editor dialog -->
+  <dialog id="assignment-dialog">
+    <form id="assignment-form" novalidate>
+      <h2 id="assignment-dialog-title">Add Assignment</h2>
+
+      <label for="assignment-title">Title *</label>
+      <input type="text" id="assignment-title" name="title" maxlength="100" required>
+      <p class="field-error" id="error-title" role="alert"></p>
+
+      <label for="assignment-course">Course *</label>
+      <input type="text" id="assignment-course" name="course" maxlength="50" required>
+      <p class="field-error" id="error-course" role="alert"></p>
+
+      <label for="assignment-description">Description</label>
+      <textarea id="assignment-description" name="description" maxlength="500"></textarea>
+
+      <label for="assignment-deadline">Deadline *</label>
+      <input type="datetime-local" id="assignment-deadline" name="deadline" required>
+      <p class="field-error" id="error-deadline" role="alert"></p>
+
+      <label for="assignment-status">Status</label>
+      <select id="assignment-status" name="status">
+        <option value="Pending" selected>Pending</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Completed">Completed</option>
+      </select>
+
+      <input type="hidden" name="id">
+      <button type="submit">Save</button>
+      <button type="button" id="btn-cancel-assignment">Cancel</button>
+    </form>
+  </dialog>
+
+  <!-- Exam editor dialog -->
+  <dialog id="exam-dialog">
+    <form id="exam-form" novalidate>
+      <h2 id="exam-dialog-title">Add Exam</h2>
+
+      <label for="exam-course">Course *</label>
+      <input type="text" id="exam-course" name="course" maxlength="50" required>
+      <p class="field-error" id="error-exam-course" role="alert"></p>
+
+      <label for="exam-date">Exam date *</label>
+      <input type="date" id="exam-date" name="examDate" required>
+      <p class="field-error" id="error-examDate" role="alert"></p>
+
+      <label for="exam-time">Exam time *</label>
+      <input type="time" id="exam-time" name="examTime" required>
+      <p class="field-error" id="error-examTime" role="alert"></p>
+
+      <label for="exam-location">Location</label>
+      <input type="text" id="exam-location" name="location" maxlength="100">
+      <p class="field-error" id="error-location" role="alert"></p>
+
+      <input type="hidden" name="id">
+      <button type="submit">Save</button>
+      <button type="button" id="btn-cancel-exam">Cancel</button>
+    </form>
+  </dialog>
+
+  <!-- Assignment row template -->
+  <template id="tpl-assignment">
+    <li class="item assignment-item">
+      <span class="item-title"></span>
+      <span class="item-course"></span>
+      <span class="item-deadline"></span>
+      <span class="badge item-status-label"></span>
+      <select class="item-status-select" aria-label="Assignment status">
+        <option value="Pending">Pending</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Completed">Completed</option>
+      </select>
+      <span class="badge badge-overdue" hidden>Overdue</span>
+      <button type="button" class="btn-edit">Edit</button>
+      <button type="button" class="btn-delete">Delete</button>
+    </li>
+  </template>
+
+  <!-- Exam row template -->
+  <template id="tpl-exam">
+    <li class="item exam-item">
+      <span class="item-course"></span>
+      <span class="item-datetime"></span>
+      <span class="item-location"></span>
+      <button type="button" class="btn-edit">Edit</button>
+      <button type="button" class="btn-delete">Delete</button>
+    </li>
+  </template>
+
+  <!-- Upcoming row template -->
+  <template id="tpl-upcoming">
+    <li class="item upcoming-item">
+      <span class="badge item-type"></span>
+      <span class="item-title"></span>
+      <span class="item-datetime"></span>
+      <span class="item-remaining"></span>
+    </li>
+  </template>
 </body>
 </html>
