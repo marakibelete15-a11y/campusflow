@@ -6,7 +6,7 @@ import {
   sortAssignments, addAssignment, updateAssignment, deleteAssignment, setAssignmentStatus
 } from "./assignments.js";
 import { sortExams, addExam, updateExam, deleteExam } from "./exams.js";
-import { getStatusCounts, getUpcoming } from "./upcoming.js";
+import { getCounts, getUpcomingItems } from "./upcoming.js";
 import {
   clearSaveError, closeAssignmentDialog, openAssignmentDialog, readAssignmentForm,
   renderAssignments, showAssignmentErrors, showSaveError, showSection,
@@ -42,7 +42,7 @@ function rerenderExams() {
 
 function rerenderDashboard() {
   const now = new Date();
-  renderDashboard(getUpcoming(assignments, exams, now), getStatusCounts(assignments, now));
+  renderDashboard(getUpcomingItems(assignments, exams, now), getCounts(assignments, now));
 }
 
 function onAssignmentSubmit(event) {
