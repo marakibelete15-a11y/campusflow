@@ -1,14 +1,16 @@
 // Handles upcoming list, overdue, and days left
 import { MS_PER_DAY, UPCOMING_DAYS } from "./config.js";
 
-export function getStatusCounts(assignments, now = new Date()) {
+export function isOverdue(assignment, now = new Date()) {
+  return assignment.status !== "Completed" && new Date(assignment.deadline).getTime() < now.getTime();
+}
+
+export function getCounts(assignments, now = new Date()) {
   const counts = { pending: 0, inProgress: 0, overdue: 0 };
   assignments.forEach((assignment) => {
     if (assignment.status === "Pending") counts.pending += 1;
     if (assignment.status === "In Progress") counts.inProgress += 1;
-    if (assignment.status !== "Completed" && new Date(assignment.deadline).getTime() < now.getTime()) {
-      counts.overdue += 1;
-    }
+    if (isOverdue(assignment, now)) counts.overdue += 1;
   });
   return counts;
 }
@@ -23,7 +25,7 @@ export function getRemainingLabel(dateTime, now = new Date()) {
   return `In ${dayDifference} days`;
 }
 
-export function getUpcoming(assignments, exams, now = new Date()) {
+export function getUpcomingItems(assignments, exams, now = new Date()) {
   const nowTime = now.getTime();
   const endTime = nowTime + UPCOMING_DAYS * MS_PER_DAY;
   const items = [];
