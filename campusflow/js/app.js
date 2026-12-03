@@ -6,10 +6,12 @@ import {
   sortAssignments, addAssignment, updateAssignment, deleteAssignment, setAssignmentStatus
 } from "./assignments.js";
 import { sortExams, addExam, updateExam, deleteExam } from "./exams.js";
+import { getStatusCounts, getUpcoming } from "./upcoming.js";
 import {
   clearSaveError, closeAssignmentDialog, openAssignmentDialog, readAssignmentForm,
   renderAssignments, showAssignmentErrors, showSaveError, showSection,
-  closeExamDialog, openExamDialog, readExamForm, renderExams, showExamErrors
+  closeExamDialog, openExamDialog, readExamForm, renderExams, showExamErrors,
+  renderDashboard
 } from "./ui.js";
 
 let assignments = sortAssignments(loadAssignments());
@@ -38,6 +40,11 @@ function rerenderExams() {
   renderExams(exams);
 }
 
+function rerenderDashboard() {
+  const now = new Date();
+  renderDashboard(getUpcoming(assignments, exams, now), getStatusCounts(assignments, now));
+}
+
 function onAssignmentSubmit(event) {
   event.preventDefault();
   const values = readAssignmentForm();
@@ -51,6 +58,7 @@ function onAssignmentSubmit(event) {
   persistAssignments();
   closeAssignmentDialog();
   rerenderAssignments();
+  rerenderDashboard();
 }
 
 function onExamSubmit(event) {
@@ -66,6 +74,7 @@ function onExamSubmit(event) {
   persistExams();
   closeExamDialog();
   rerenderExams();
+  rerenderDashboard();
 }
 
 function onAssignmentListChange(event) {
@@ -75,6 +84,7 @@ function onAssignmentListChange(event) {
     assignments = setAssignmentStatus(assignments, row.dataset.id, event.target.value);
     persistAssignments();
     rerenderAssignments();
+    rerenderDashboard();
   }
 }
 
@@ -89,6 +99,7 @@ function onAssignmentListClick(event) {
     assignments = deleteAssignment(assignments, row.dataset.id);
     persistAssignments();
     rerenderAssignments();
+    rerenderDashboard();
   }
 }
 
@@ -103,6 +114,7 @@ function onExamListClick(event) {
     exams = deleteExam(exams, row.dataset.id);
     persistExams();
     rerenderExams();
+    rerenderDashboard();
   }
 }
 
@@ -138,6 +150,11 @@ function start() {
   showSection("dashboard");
   rerenderAssignments();
   rerenderExams();
+  rerenderDashboard();
+  setInterval(rerenderDashboard, 60 * 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) rerenderDashboard();
+  });
 }
 
 start();

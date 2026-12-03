@@ -184,3 +184,24 @@ export function renderExams(exams) {
   });
   query("exam-empty").hidden = exams.length !== 0;
 }
+
+export function renderDashboard(upcoming, counts) {
+  query("count-pending").textContent = String(counts.pending);
+  query("count-in-progress").textContent = String(counts.inProgress);
+  query("count-overdue").textContent = String(counts.overdue);
+
+  const list = query("upcoming-list");
+  list.replaceChildren();
+  upcoming.forEach((item) => {
+    const fragment = query("tpl-upcoming").content.cloneNode(true);
+    const row = fragment.querySelector("li");
+    row.dataset.id = item.id;
+    row.dataset.type = item.type.toLowerCase();
+    row.querySelector(".item-type").textContent = item.type;
+    row.querySelector(".item-title").textContent = item.title;
+    row.querySelector(".item-datetime").textContent = item.dateTime.toLocaleString();
+    row.querySelector(".item-remaining").textContent = item.remaining;
+    list.append(fragment);
+  });
+  query("upcoming-empty").hidden = upcoming.length !== 0;
+}
