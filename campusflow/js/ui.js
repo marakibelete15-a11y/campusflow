@@ -13,6 +13,16 @@ function clearAssignmentErrors() {
   });
 }
 
+function clearExamErrors() {
+  ["exam-course", "examDate", "examTime", "location"].forEach((field) => {
+    const error = query(field === "exam-course" ? "error-exam-course" : `error-${field}`);
+    if (error) error.textContent = "";
+  });
+  ["exam-course", "exam-date", "exam-time", "exam-location"].forEach((id) => {
+    query(id)?.classList.remove("has-error");
+  });
+}
+
 export function showSaveError(message) {
   const element = query("save-error");
   element.textContent = message;
@@ -113,4 +123,64 @@ export function renderAssignments(assignments, filter = "all") {
     list.append(fragment);
   });
   query("assignment-empty").hidden = visible.length !== 0;
+}
+
+export function openExamDialog(record = null) {
+  const dialog = query("exam-dialog");
+  query("exam-dialog-title").textContent = record ? "Edit Exam" : "Add Exam";
+  query("exam-course").value = record?.course ?? "";
+  query("exam-date").value = record?.examDate ?? "";
+  query("exam-time").value = record?.examTime ?? "";
+  query("exam-location").value = record?.location ?? "";
+  query("exam-form").elements.id.value = record?.id ?? "";
+  clearExamErrors();
+  dialog.showModal();
+}
+
+export function closeExamDialog() {
+  if (query("exam-dialog").open) query("exam-dialog").close();
+}
+
+export function readExamForm() {
+  const form = query("exam-form");
+  return {
+    id: form.elements.id.value,
+    course: form.elements.course.value,
+    examDate: form.elements.examDate.value,
+    examTime: form.elements.examTime.value,
+    location: form.elements.location.value
+  };
+}
+
+export function showExamErrors(errors) {
+  clearExamErrors();
+  Object.entries(errors).forEach(([field, message]) => {
+    const errorId = field === "course" ? "error-exam-course" : `error-${field}`;
+    const error = query(errorId);
+    if (error) error.textContent = message;
+    const inputId = {
+      course: "exam-course",
+      examDate: "exam-date",
+      examTime: "exam-time",
+      location: "exam-location"
+    }[field];
+    if (inputId) query(inputId)?.classList.add("has-error");
+  });
+}
+
+export function renderExams(exams) {
+  const list = query("exam-list");
+  list.replaceChildren();
+  exams.forEach((exam) => {
+    const fragment = query("tpl-exam").content.cloneNode(true);
+    const row = fragment.querySelector("li");
+    row.dataset.id = exam.id;
+    row.querySelector(".item-course").textContent = exam.course;
+    row.querySelector(".item-datetime").textContent = new Date(`${exam.examDate}T${exam.examTime}`).toLocaleString();
+    row.querySelector(".item-location").textContent = exam.location;
+    row.querySelector(".btn-edit").setAttribute("aria-label", `Edit ${exam.course} exam`);
+    row.querySelector(".btn-delete").setAttribute("aria-label", `Delete ${exam.course} exam`);
+    list.append(fragment);
+  });
+  query("exam-empty").hidden = exams.length !== 0;
 }

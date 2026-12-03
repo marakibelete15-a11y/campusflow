@@ -1,17 +1,19 @@
 // Entry point for CampusFlow application
 import { createId, STATUSES } from "./config.js";
-import { loadAssignments, saveAssignments, loadExams } from "./storage.js";
-import { validateAssignment, normalizeAssignment } from "./validation.js";
+import { loadAssignments, saveAssignments, loadExams, saveExams } from "./storage.js";
+import { validateAssignment, normalizeAssignment, validateExam, normalizeExam } from "./validation.js";
 import {
   sortAssignments, addAssignment, updateAssignment, deleteAssignment, setAssignmentStatus
 } from "./assignments.js";
+import { sortExams, addExam, updateExam, deleteExam } from "./exams.js";
 import {
   clearSaveError, closeAssignmentDialog, openAssignmentDialog, readAssignmentForm,
-  renderAssignments, showAssignmentErrors, showSaveError, showSection
+  renderAssignments, showAssignmentErrors, showSaveError, showSection,
+  closeExamDialog, openExamDialog, readExamForm, renderExams, showExamErrors
 } from "./ui.js";
 
 let assignments = sortAssignments(loadAssignments());
-let exams = loadExams();
+let exams = sortExams(loadExams());
 let assignmentFilter = "all";
 
 function persistAssignments() {
@@ -21,8 +23,19 @@ function persistAssignments() {
   }
 }
 
+function persistExams() {
+  clearSaveError();
+  if (!saveExams(exams)) {
+    showSaveError("Could not save changes. Storage may be full or disabled; changes remain available until this page is closed.");
+  }
+}
+
 function rerenderAssignments() {
   renderAssignments(assignments, assignmentFilter);
+}
+
+function rerenderExams() {
+  renderExams(exams);
 }
 
 function onAssignmentSubmit(event) {
@@ -38,6 +51,21 @@ function onAssignmentSubmit(event) {
   persistAssignments();
   closeAssignmentDialog();
   rerenderAssignments();
+}
+
+function onExamSubmit(event) {
+  event.preventDefault();
+  const values = readExamForm();
+  const errors = validateExam(values);
+  if (Object.keys(errors).length) {
+    showExamErrors(errors);
+    return;
+  }
+  const record = normalizeExam({ ...values, id: values.id || createId() });
+  exams = values.id ? updateExam(exams, record) : addExam(exams, record);
+  persistExams();
+  closeExamDialog();
+  rerenderExams();
 }
 
 function onAssignmentListChange(event) {
@@ -64,6 +92,20 @@ function onAssignmentListClick(event) {
   }
 }
 
+function onExamListClick(event) {
+  const row = event.target.closest(".exam-item");
+  if (!row) return;
+  if (event.target.matches(".btn-edit")) {
+    const record = exams.find((item) => item.id === row.dataset.id);
+    if (record) openExamDialog(record);
+  }
+  if (event.target.matches(".btn-delete") && window.confirm("Delete this exam?")) {
+    exams = deleteExam(exams, row.dataset.id);
+    persistExams();
+    rerenderExams();
+  }
+}
+
 function wireNavigation() {
   document.querySelectorAll("nav button[data-section]").forEach((button) => {
     button.addEventListener("click", () => showSection(button.dataset.section));
@@ -82,11 +124,20 @@ function wireAssignments() {
   document.getElementById("assignment-list").addEventListener("change", onAssignmentListChange);
 }
 
+function wireExams() {
+  document.getElementById("btn-add-exam").addEventListener("click", () => openExamDialog());
+  document.getElementById("btn-cancel-exam").addEventListener("click", closeExamDialog);
+  document.getElementById("exam-form").addEventListener("submit", onExamSubmit);
+  document.getElementById("exam-list").addEventListener("click", onExamListClick);
+}
+
 function start() {
   wireNavigation();
   wireAssignments();
+  wireExams();
   showSection("dashboard");
   rerenderAssignments();
+  rerenderExams();
 }
 
 start();
