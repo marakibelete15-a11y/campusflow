@@ -134,6 +134,16 @@ function wireAssignments() {
   });
   document.getElementById("assignment-list").addEventListener("click", onAssignmentListClick);
   document.getElementById("assignment-list").addEventListener("change", onAssignmentListChange);
+  document.getElementById("assignment-dialog").addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeAssignmentDialog();
+  });
+  document.getElementById("assignment-dialog").addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeAssignmentDialog();
+    }
+  });
 }
 
 function wireExams() {
@@ -141,6 +151,16 @@ function wireExams() {
   document.getElementById("btn-cancel-exam").addEventListener("click", closeExamDialog);
   document.getElementById("exam-form").addEventListener("submit", onExamSubmit);
   document.getElementById("exam-list").addEventListener("click", onExamListClick);
+  document.getElementById("exam-dialog").addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeExamDialog();
+  });
+  document.getElementById("exam-dialog").addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeExamDialog();
+    }
+  });
 }
 
 function start() {

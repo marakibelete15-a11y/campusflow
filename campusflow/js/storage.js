@@ -28,7 +28,8 @@ export function loadAssignments() {
   return readArray(STORAGE_KEYS.assignments).reduce((valid, record) => {
     if (!record || typeof record !== "object" || Array.isArray(record)) return valid;
     if (typeof record.id !== "string" || !record.id || seenIds.has(record.id)) return valid;
-    if (typeof record.title !== "string" || typeof record.course !== "string" || typeof record.description !== "string" || typeof record.deadline !== "string") return valid;
+    if (typeof record.title !== "string" || typeof record.course !== "string" || typeof record.deadline !== "string") return valid;
+    if (record.description !== undefined && typeof record.description !== "string") return valid;
     if (typeof record.status !== "string" || !STATUSES.includes(record.status)) return valid;
     const normalized = normalizeAssignment(record);
     if (Object.keys(validateAssignment(normalized)).length !== 0) return valid;
@@ -44,7 +45,8 @@ export function loadExams() {
   return readArray(STORAGE_KEYS.exams).reduce((valid, record) => {
     if (!record || typeof record !== "object" || Array.isArray(record)) return valid;
     if (typeof record.id !== "string" || !record.id || seenIds.has(record.id)) return valid;
-    if (typeof record.course !== "string" || typeof record.examDate !== "string" || typeof record.examTime !== "string" || typeof record.location !== "string") return valid;
+    if (typeof record.course !== "string" || typeof record.examDate !== "string" || typeof record.examTime !== "string") return valid;
+    if (record.location !== undefined && typeof record.location !== "string") return valid;
     const normalized = normalizeExam(record);
     if (Object.keys(validateExam(normalized)).length !== 0) return valid;
     if (!isValidDate(normalized.examDate) || !isValidTime(normalized.examTime)) return valid;

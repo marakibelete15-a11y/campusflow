@@ -47,6 +47,7 @@ export function showSection(name) {
 
 export function openAssignmentDialog(record = null) {
   const dialog = query("assignment-dialog");
+  dialog.openedBy = document.activeElement;
   query("assignment-dialog-title").textContent = record ? "Edit Assignment" : "Add Assignment";
   query("assignment-title").value = record?.title ?? "";
   query("assignment-course").value = record?.course ?? "";
@@ -55,11 +56,20 @@ export function openAssignmentDialog(record = null) {
   query("assignment-status").value = record?.status ?? "Pending";
   query("assignment-form").elements.id.value = record?.id ?? "";
   clearAssignmentErrors();
+  if (!dialog.dataset.closeListener) {
+    dialog.dataset.closeListener = "true";
+    dialog.addEventListener("close", () => {
+      if (dialog.openedBy && typeof dialog.openedBy.focus === "function") dialog.openedBy.focus();
+    });
+  }
   dialog.showModal();
+  query("assignment-title").focus();
 }
 
 export function closeAssignmentDialog() {
   if (query("assignment-dialog").open) query("assignment-dialog").close();
+  const opener = query("assignment-dialog").openedBy;
+  if (opener && typeof opener.focus === "function") opener.focus();
 }
 
 export function readAssignmentForm() {
@@ -127,6 +137,7 @@ export function renderAssignments(assignments, filter = "all") {
 
 export function openExamDialog(record = null) {
   const dialog = query("exam-dialog");
+  dialog.openedBy = document.activeElement;
   query("exam-dialog-title").textContent = record ? "Edit Exam" : "Add Exam";
   query("exam-course").value = record?.course ?? "";
   query("exam-date").value = record?.examDate ?? "";
@@ -134,11 +145,20 @@ export function openExamDialog(record = null) {
   query("exam-location").value = record?.location ?? "";
   query("exam-form").elements.id.value = record?.id ?? "";
   clearExamErrors();
+  if (!dialog.dataset.closeListener) {
+    dialog.dataset.closeListener = "true";
+    dialog.addEventListener("close", () => {
+      if (dialog.openedBy && typeof dialog.openedBy.focus === "function") dialog.openedBy.focus();
+    });
+  }
   dialog.showModal();
+  query("exam-course").focus();
 }
 
 export function closeExamDialog() {
   if (query("exam-dialog").open) query("exam-dialog").close();
+  const opener = query("exam-dialog").openedBy;
+  if (opener && typeof opener.focus === "function") opener.focus();
 }
 
 export function readExamForm() {
