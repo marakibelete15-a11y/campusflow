@@ -19,5 +19,6 @@ export function createId() {
   if (globalThis.crypto && typeof globalThis.crypto.randomUUID === "function") {
     return globalThis.crypto.randomUUID();
   }
-  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const random = Math.random().toString(36).slice(2);
+  return `${Date.now()}-${random}-${Math.random().toString(36).slice(2)}`;
 }

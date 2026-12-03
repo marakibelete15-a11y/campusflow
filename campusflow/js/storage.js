@@ -1,4 +1,4 @@
-import { STORAGE_KEYS } from "./config.js";
+import { STATUSES, STORAGE_KEYS } from "./config.js";
 import {
   isValidDate,
   isValidDateTime,
@@ -24,24 +24,31 @@ function readArray(key) {
 }
 
 export function loadAssignments() {
+  const seenIds = new Set();
   return readArray(STORAGE_KEYS.assignments).reduce((valid, record) => {
-    if (!record || typeof record !== "object") return valid;
+    if (!record || typeof record !== "object" || Array.isArray(record)) return valid;
+    if (typeof record.id !== "string" || !record.id || seenIds.has(record.id)) return valid;
+    if (typeof record.title !== "string" || typeof record.course !== "string" || typeof record.description !== "string" || typeof record.deadline !== "string") return valid;
+    if (typeof record.status !== "string" || !STATUSES.includes(record.status)) return valid;
     const normalized = normalizeAssignment(record);
-    if (typeof record.id !== "string" || !record.id) return valid;
     if (Object.keys(validateAssignment(normalized)).length !== 0) return valid;
     if (!isValidDateTime(normalized.deadline)) return valid;
+    seenIds.add(record.id);
     valid.push(normalized);
     return valid;
   }, []);
 }
 
 export function loadExams() {
+  const seenIds = new Set();
   return readArray(STORAGE_KEYS.exams).reduce((valid, record) => {
-    if (!record || typeof record !== "object") return valid;
+    if (!record || typeof record !== "object" || Array.isArray(record)) return valid;
+    if (typeof record.id !== "string" || !record.id || seenIds.has(record.id)) return valid;
+    if (typeof record.course !== "string" || typeof record.examDate !== "string" || typeof record.examTime !== "string" || typeof record.location !== "string") return valid;
     const normalized = normalizeExam(record);
-    if (typeof record.id !== "string" || !record.id) return valid;
     if (Object.keys(validateExam(normalized)).length !== 0) return valid;
     if (!isValidDate(normalized.examDate) || !isValidTime(normalized.examTime)) return valid;
+    seenIds.add(record.id);
     valid.push(normalized);
     return valid;
   }, []);
